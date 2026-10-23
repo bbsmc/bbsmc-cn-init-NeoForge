@@ -2,6 +2,7 @@ package net.bbsmc.cninit.client;
 
 import com.google.gson.JsonObject;
 import net.bbsmc.cninit.BbsmcCnInit;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -80,7 +81,32 @@ public class LocalizationNoticeScreen extends Screen {
         }
 
         BbsmcCnInit.markAgreed();
+        applyFallbackSetup();
         this.minecraft.setScreen(new TitleScreen());
+    }
+
+    /**
+     * 兜底检查：启动阶段的自动配置若因故未生效（如启动时 resourcepacks 目录
+     * 尚未解压完成），在用户同意时再校正一次语言和资源包。
+     * 正常情况下两者均已就位，此处不做任何重载，用户无感。
+     */
+    private void applyFallbackSetup() {
+        Minecraft mc = this.minecraft;
+
+        boolean languageChanged = false;
+        if (!"zh_cn".equals(mc.options.languageCode)) {
+            mc.options.languageCode = "zh_cn";
+            mc.getLanguageManager().setSelected("zh_cn");
+            languageChanged = true;
+            BbsmcCnInit.LOGGER.info("Fallback: language corrected to zh_cn");
+        }
+
+        boolean packsReloaded = BbsmcCnInit.setupLanguageAndPacks(mc, languagePacks);
+
+        // 资源包已就位（未触发重载）但语言是运行时改的，单独触发一次 reload 应用语言
+        if (languageChanged && !packsReloaded) {
+            mc.reloadResourcePacks();
+        }
     }
 
     @Override
