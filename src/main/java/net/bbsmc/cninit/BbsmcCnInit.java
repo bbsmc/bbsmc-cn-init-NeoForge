@@ -67,8 +67,11 @@ public class BbsmcCnInit {
         userAgreement = true;
     }
 
-    public static void setupLanguageAndPacks(Minecraft mc, List<String> packs) {
-        if (packs.isEmpty()) return;
+    /**
+     * @return 是否实际执行了重排并触发了资源重载（false = 已就位，跳过）
+     */
+    public static boolean setupLanguageAndPacks(Minecraft mc, List<String> packs) {
+        if (packs.isEmpty()) return false;
 
         File resourcePacksDir = new File(mc.gameDirectory, "resourcepacks");
         PackRepository packRepository = mc.getResourcePackRepository();
@@ -83,7 +86,7 @@ public class BbsmcCnInit {
                 LOGGER.warn("Resource pack not found: {}", packName);
             }
         }
-        if (packsToEnable.isEmpty()) return;
+        if (packsToEnable.isEmpty()) return false;
 
         // 用 getSelectedPacks() 拿到有序 ImmutableList（不能用 getSelectedIds()，那是 ImmutableSet）
         List<String> selected = new ArrayList<>();
@@ -105,7 +108,7 @@ public class BbsmcCnInit {
             }
             if (alreadyAtTop) {
                 LOGGER.debug("Resource packs already at highest priority, skipping reload");
-                return;
+                return false;
             }
         }
 
@@ -118,6 +121,7 @@ public class BbsmcCnInit {
         packRepository.setSelected(selected);
         mc.reloadResourcePacks();
         LOGGER.info("Promoted resource packs to highest priority: {}", packsToEnable);
+        return true;
     }
 
     private static void loadConfig(Minecraft mc) {
@@ -163,7 +167,7 @@ public class BbsmcCnInit {
             }
 
             Minecraft mc = Minecraft.getInstance();
-            if (mc.screen == null && mc.level == null) {
+            if (mc.gui.screen() == null && mc.level == null) {
                 return;
             }
 
