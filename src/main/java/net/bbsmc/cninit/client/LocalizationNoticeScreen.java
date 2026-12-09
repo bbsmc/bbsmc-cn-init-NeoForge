@@ -110,8 +110,9 @@ public class LocalizationNoticeScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        // 26.4 起 extractRenderState 只收 GuiGraphicsExtractor，不再传鼠标坐标和帧插值
+        super.extractRenderState(guiGraphics);
 
         guiGraphics.centeredText(this.font, this.title, this.width / 2, 15, 0xFFFFFFFF);
 
