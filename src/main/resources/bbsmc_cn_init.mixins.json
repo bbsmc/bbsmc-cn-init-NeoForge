@@ -4,7 +4,8 @@
   "package": "net.bbsmc.cninit.mixin.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "GameOptionsMixin"
+    "GameOptionsMixin",
+    "PackRepositoryMixin"
   ],
   "injectors": {
     "defaultRequire": 1
